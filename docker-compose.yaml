@@ -1,0 +1,25 @@
+services:
+  stt-bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stt-bridge
+    environment:
+      OCI_REGION: us-chicago-1        # usa una región habilitada
+      OCI_COMPARTMENT_ID: ocid1.tenancy.oc1..aaaa...
+      OCI_CONFIG_FILE: /root/.oci/config
+      STT_LANGUAGE: es-ES
+      STT_SAMPLE_RATE: "16000"
+      STT_CODEC: pcm16
+      STT_PORT: "5002"
+    volumes:
+      - /home/rocky/.oci:/root/.oci:ro
+      - ./app:/app/app        # hot-reload de código fuente
+    ports:
+      - "5002:5002"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 5002 || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
